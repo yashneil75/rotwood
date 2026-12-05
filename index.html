@@ -69,6 +69,8 @@ body.touch{touch-action:none}
 body.touch .only-touch{display:revert}
 body.touch .only-desk{display:none}
 body.touch .keys.only-touch{display:grid}
+body:not(.touch) .only-touch{display:none!important}
+body.touch .only-desk{display:none!important}
 
 #cross{position:absolute;left:50%;top:50%;width:0;height:0}
 #cross i{position:absolute;background:var(--bone);box-shadow:0 0 0 1px #000}
@@ -111,6 +113,39 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
 .stats{display:flex;gap:28px;font-size:12px;color:var(--mist);letter-spacing:.1em;text-transform:uppercase}
 .stats b{display:block;font-size:30px;color:var(--bone);letter-spacing:0}
 .note{font-size:11px;color:var(--mist);min-height:1em;margin:0}
+button.ghost{background:#1a2018;color:var(--bone);box-shadow:0 5px 0 #000}
+button.small{font-size:11px;padding:8px 12px;box-shadow:0 3px 0 #000}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.modes{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%}
+.mp{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:var(--panel);border:2px solid #000;box-shadow:0 0 0 2px rgba(221,214,189,.12);padding:14px 16px;width:min(100%,460px)}
+.mprow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.joinrow{display:flex;gap:6px}
+.field{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+input{font-family:var(--pixel);font-size:14px;color:var(--bone);background:#0b0f0c;border:2px solid #000;box-shadow:inset 0 0 0 2px rgba(221,214,189,.18);padding:9px 10px;min-width:0;user-select:text;-webkit-user-select:text}
+input:focus{outline:2px solid var(--moss);outline-offset:1px}
+#nameIn{flex:1}
+#codeIn{width:6.5em;text-transform:uppercase;letter-spacing:.2em;text-align:center}
+.mprow button{padding:10px 16px;font-size:13px}
+.codebox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.code{font-family:var(--pixel);font-weight:700;font-size:clamp(40px,9vw,64px);letter-spacing:.25em;color:var(--moss);text-shadow:0 4px 0 #000;padding-left:.25em;user-select:text;-webkit-user-select:text}
+.coderow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.plist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:min(100%,420px)}
+.plist li{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:2px solid #000;font-size:12px;min-width:0}
+.plist li i{width:12px;height:12px;flex:none;border:2px solid #000}
+.plist li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist li em{margin-left:auto;font-style:normal;color:var(--mist);font-size:10px;letter-spacing:.1em}
+.plist li.empty{color:var(--mist);opacity:.5}
+.party{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.party li{display:flex;align-items:center;gap:6px;font-size:11px}
+.party li i{width:8px;height:8px;border:1px solid #000;flex:none}
+.party li span{max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.party li b{display:block;width:60px;height:5px;background:rgba(0,0,0,.6);border:1px solid #000}
+.party li b u{display:block;height:100%;background:var(--moss)}
+.party li.down span{color:var(--blood);text-decoration:line-through}
+.board{border-collapse:collapse;font-size:12px;min-width:min(100%,360px)}
+.board th{font-weight:400;color:var(--mist);letter-spacing:.12em;text-transform:uppercase;font-size:10px;padding:4px 10px;text-align:right}
+.board th:first-child,.board td:first-child{text-align:left}
+.board td{padding:5px 10px;border-top:1px solid rgba(221,214,189,.12);text-align:right;font-variant-numeric:tabular-nums}
 @media (max-height:420px){.card>.tag{display:none}}
 @media (max-height:520px){h1{font-size:clamp(44px,9vw,64px)}.card{gap:10px}.tag{font-size:11px}.keys{padding:10px 14px;gap:5px 12px;font-size:11px}button{padding:10px 22px;font-size:14px}}
 </style>
@@ -121,7 +156,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
 <div id="acid"></div>
 
 <div id="hud" hidden>
-  <div class="corner tl"><div class="lbl">Wave</div><div id="wave" class="big">0</div><div id="left" class="sub"></div></div>
+  <div class="corner tl"><div class="lbl">Wave</div><div id="wave" class="big">0</div><div id="left" class="sub"></div><ul id="party" class="party"></ul></div>
   <div class="corner tr"><div class="lbl">Kills</div><div id="kills" class="big">0</div><div id="best" class="sub"></div></div>
   <div class="corner bl"><div class="lbl">Health</div><div class="bar"><div id="hpfill"></div></div><div id="hptext">100</div></div>
   <div class="corner br"><div class="slots"><span id="slot0" class="on">1 Rifle</span><span id="slot1">2 Shotgun</span></div><div class="lbl" id="wname">Rifle</div><div class="big"><span id="ammo">24</span><span class="dim" id="amax"> / 24</span></div><div id="reloadhint" class="sub"></div></div>
@@ -150,6 +185,19 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
   <div class="card" id="menu">
     <h1>Rotwood</h1>
     <p class="tag">Midnight under the pines. Something is clawing its way up through the moss. Hold the clearing as long as you can.</p>
+    <div class="modes">
+      <button id="play">Play solo</button>
+      <div class="mp">
+        <label class="field"><span>Your name</span><input id="nameIn" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Survivor"></label>
+        <div class="mprow">
+          <button id="hostBtn" class="ghost">Host a party</button>
+          <div class="joinrow">
+            <input id="codeIn" maxlength="5" autocomplete="off" spellcheck="false" placeholder="CODE" aria-label="Party code">
+            <button id="joinBtn" class="ghost">Join</button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="keys only-touch">
       <div><kbd>Left thumb</kbd></div><span>Drag to move</span>
       <div><kbd>Right thumb</kbd></div><span>Drag to look</span>
@@ -168,24 +216,36 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
       <div><kbd>F</kbd></div><span>Flashlight</span>
       <div><kbd>Esc</kbd></div><span>Pause</span>
     </div>
-    <button id="play">Enter the woods</button>
     <p class="note" id="note">Aim for the head. <span class="only-desk">Play with keyboard and mouse.</span><span class="only-touch">Touch mode is on. Landscape works best.</span></p>
   </div>
+  <div class="card" id="lobby" hidden>
+    <h1 style="font-size:clamp(48px,9vw,80px)">Party</h1>
+    <div class="codebox">
+      <div class="lbl">Join code</div>
+      <div id="lobbyCode" class="code">·····</div>
+      <div class="coderow"><button id="copyCode" class="ghost small">Copy code</button><button id="copyLink" class="ghost small">Copy invite link</button></div>
+    </div>
+    <ul id="lobbyList" class="plist"></ul>
+    <p class="tag" id="lobbyStatus">Waiting for survivors…</p>
+    <div class="coderow"><button id="startBtn">Start the night</button><button id="leaveBtn" class="ghost">Leave</button></div>
+  </div>
   <div class="card" id="paused" hidden>
-    <h1 style="font-size:clamp(56px,11vw,96px)">Paused</h1>
-    <p class="tag">The dead are patient. They'll wait.</p>
-    <button id="resume">Resume</button>
+    <h1 style="font-size:clamp(56px,11vw,96px)" id="pauseTitle">Paused</h1>
+    <p class="tag" id="pauseTag">The dead are patient. They'll wait.</p>
+    <div class="coderow"><button id="resume">Resume</button><button id="leave2" class="ghost" hidden>Leave party</button></div>
     <p class="note" id="note2"></p>
   </div>
   <div class="card" id="dead" hidden>
-    <h2>You were eaten</h2>
+    <h2 id="deadTitle">You were eaten</h2>
     <div class="stats"><div><b id="dWave">0</b>Wave</div><div><b id="dKills">0</b>Kills</div><div><b id="dHead">0</b>Headshots</div><div><b id="dBoss">0</b>Bosses</div></div>
+    <table id="board" class="board" hidden><thead><tr><th>Survivor</th><th>Kills</th><th>Heads</th></tr></thead><tbody></tbody></table>
     <p class="tag" id="dBest"></p>
-    <button id="again">Rise again</button>
+    <div class="coderow"><button id="again">Rise again</button><button id="leave3" class="ghost" hidden>Leave party</button></div>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -504,8 +564,8 @@ function tone(t, dur, type, f0, f1, vol, dest){
   o.connect(g).connect(dest || master); o.start(t); o.stop(t + dur + 0.05);
 }
 const sfx = {
-  shot(){ if (!ac) return; const t = ac.currentTime; noise(t, 0.22, 'lowpass', 4200, 250, 0.55); tone(t, 0.15, 'sine', 150, 40, 0.6); },
-  boom(){ if (!ac) return; const t = ac.currentTime; noise(t, 0.5, 'lowpass', 3200, 120, 0.85); tone(t, 0.35, 'sine', 110, 28, 0.8); noise(t, 0.08, 'highpass', 5000, 3000, 0.25); },
+  shot(v){ if (!ac) return; v = v === undefined ? 1 : v; if (v < 0.02) return; const t = ac.currentTime; noise(t, 0.22, 'lowpass', 4200, 250, 0.55 * v); tone(t, 0.15, 'sine', 150, 40, 0.6 * v); },
+  boom(v){ if (!ac) return; v = v === undefined ? 1 : v; if (v < 0.02) return; const t = ac.currentTime; noise(t, 0.5, 'lowpass', 3200, 120, 0.85 * v); tone(t, 0.35, 'sine', 110, 28, 0.8 * v); noise(t, 0.08, 'highpass', 5000, 3000, 0.25 * v); },
   pump(){ if (!ac) return; const t = ac.currentTime; noise(t + 0.22, 0.06, 'bandpass', 1400, 900, 0.5); noise(t + 0.42, 0.07, 'bandpass', 1800, 1100, 0.55); },
   shell(){ if (!ac) return; const t = ac.currentTime; noise(t + 0.25, 0.05, 'bandpass', 2200, 1600, 0.4); },
   swap(){ if (!ac) return; const t = ac.currentTime; noise(t, 0.05, 'highpass', 2600, 2000, 0.25); noise(t + 0.22, 0.05, 'highpass', 1800, 1400, 0.3); },
@@ -554,6 +614,11 @@ let reloading = 0, fireCd = 0, recoil = 0, spread = 0, firing = false, flashOn =
 let hurtFlash = 0, shake = 0, bob = 0, msgT = 0;
 const keys = {};
 const zombies = [], debris = [];
+// multiplayer state: players holds everyone except you
+const net = { mode: null, peer: null, hostConn: null, code: '', myId: 'h', mySlot: 0, myName: 'Survivor', players: new Map(), roster: [],
+              started: false, joinPending: false, full: false, snapT: 0, posT: 0, pidSeq: 0 };
+let netLeft = 0;
+const netProj = new Map();
 let best = { kills: 0, wave: 0 };
 try { const b = JSON.parse(localStorage.getItem('rotwood-best') || 'null'); if (b) best = b; } catch (e) {}
 
@@ -576,12 +641,21 @@ const BOSS_ORDER = ['brute', 'spitter', 'widow'];
 const projectiles = [];
 const ACID_MAT = new THREE.MeshBasicMaterial({ color: 0x9dff3a });
 
-function makeZombie(x, z, type){
+const EYES = [0xff3a22, 0xe6ff5a];
+let zid = 0;
+// look: [skin, shirt, pants, eye, runner, scale] so every player sees the same zombie
+function makeZombie(x, z, type, look){
   type = type || 'walker';
   const B = BOSSES[type] || null;
   const g = new THREE.Group();
-  const z0 = { g, meshes: [], mats: [], alive: true, type, boss: !!B };
-  const skin = B ? B.skin : pick(SKIN), shirt = B ? B.shirt : pick(SHIRT), pants = B ? B.pants : pick(PANTS);
+  const z0 = { g, meshes: [], mats: [], alive: true, type, boss: !!B, id: 0 };
+  if (!look){
+    const runner = !B && wave >= 3 && R() < 0.12 + wave * 0.015;
+    look = [Math.floor(R() * SKIN.length), Math.floor(R() * SHIRT.length), Math.floor(R() * PANTS.length), R() < 0.8 ? 0 : 1,
+            runner ? 1 : 0, runner ? 0.92 : Math.round((0.95 + R() * 0.15) * 100) / 100];
+  }
+  z0.look = look;
+  const skin = B ? B.skin : SKIN[look[0]], shirt = B ? B.shirt : SHIRT[look[1]], pants = B ? B.pants : PANTS[look[2]];
   function part(parent, w, h, d, col, px, py, pz, tag, basic){
     const mat = basic ? new THREE.MeshBasicMaterial({ color: col }) : new THREE.MeshLambertMaterial({ color: col });
     const m = new THREE.Mesh(BOX, mat); m.scale.set(w, h, d); m.position.set(px, py, pz);
@@ -606,7 +680,7 @@ function makeZombie(x, z, type){
   z0.head = pivot(0, 0.74, 0); torso.add(z0.head);
   part(z0.head, 0.5, 0.5, 0.5, skin, 0, 0.25, 0, 'head');
   part(z0.head, 0.52, 0.14, 0.52, 0x2a231c, 0, 0.47, -0.02, 'head');
-  const eyeCol = B ? B.eye : (R() < 0.8 ? 0xff3a22 : 0xe6ff5a);
+  const eyeCol = B ? B.eye : EYES[look[3]];
   const ew = type === 'widow' ? 0.13 : 0.1;
   part(z0.head, ew, 0.08, 0.04, eyeCol, -0.12, 0.28, 0.26, 'head', true);
   part(z0.head, ew, 0.08, 0.04, eyeCol, 0.12, 0.28, 0.26, 'head', true);
@@ -643,7 +717,7 @@ function makeZombie(x, z, type){
   g.position.set(x, -1.9, z);
   scene.add(g);
   if (B){
-    const tier = 1 + 0.35 * Math.floor((wave - 1) / 9);
+    const tier = (1 + 0.35 * Math.floor((wave - 1) / 9)) * (1 + 0.5 * (partySize() - 1));
     const sc = B.scale;
     Object.assign(z0, {
       name: B.name, hp: Math.round(B.hp * tier), speed: B.speed, runner: false, dmg: B.dmg, reach: B.reach, pitch: B.pitch,
@@ -655,8 +729,8 @@ function makeZombie(x, z, type){
     g.scale.setScalar(sc);
     g.position.y = -z0.sink;
   } else {
-    const runner = wave >= 3 && R() < 0.12 + wave * 0.015;
-    const sc = runner ? 0.92 : 0.95 + R() * 0.15;
+    const runner = !!look[4];
+    const sc = look[5];
     Object.assign(z0, {
       hp: 4 + Math.floor(wave / 3), speed: Math.min(5.2, (1.15 + wave * 0.1 + R() * 0.5) * (runner ? 1.9 : 1)), runner,
       dmg: runner ? 9 : 12, reach: 1.5, pitch: 1,
@@ -673,16 +747,120 @@ function freeSpot(x, z, r){
   for (const c of colliders) if ((c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + r) ** 2) return false;
   return true;
 }
+const r2 = v => Math.round(v * 100) / 100;
+const zMap = new Map();
+
+// ---------- targets: every living player the zombies can hunt (host or solo only) ----------
+const TG = [];
+function buildTargets(){
+  TG.length = 0;
+  if (!player.down && player.hp > 0) TG.push({ id: net.myId, local: true, x: player.pos.x, y: player.pos.y, z: player.pos.z, vx: player.vx, vz: player.vz });
+  if (net.mode === 'host') for (const rp of net.players.values()){
+    if (rp.alive && rp.inGame) TG.push({ id: rp.id, local: false, rp, x: rp.x, y: rp.y, z: rp.z, vx: rp.vx, vz: rp.vz });
+  }
+}
+function nearestTarget(x, z){
+  let best = null, bd = 1e9;
+  for (const t of TG){ const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < bd){ bd = d; best = t; } }
+  return best;
+}
+function randomTarget(){ return TG.length ? TG[Math.floor(R() * TG.length)] : { x: player.pos.x, z: player.pos.z }; }
+function distLocal(x, z){ return Math.hypot(player.pos.x - x, player.pos.z - z); }
+function partySize(){ if (net.mode !== 'host') return 1; let n = 1; for (const rp of net.players.values()) if (rp.inGame) n++; return n; }
+
+function hurtTarget(tg, n, o){
+  o = o || {};
+  if (tg.local){ damagePlayer(n, o); return; }
+  const rp = tg.rp;
+  if (!rp.alive) return;
+  rp.hp = Math.max(0, rp.hp - n);
+  if (rp.hp <= 0) rp.alive = false;
+  tg.y = 99; // already hit this frame by area attacks
+  send(rp.conn, { t: 'hurt', n, hp: rp.hp, kx: r2(o.kx || 0), kz: r2(o.kz || 0), vy: o.vy || 0, acid: o.acid ? 1 : 0 });
+  if (!rp.alive){ onDown(rp.id, rp.name); bcast({ t: 'down', id: rp.id, name: rp.name }); checkWipe(); }
+}
+function damagePlayer(n, o){
+  if (player.down) return;
+  o = o || {};
+  player.hp = Math.max(0, player.hp - n);
+  hurtFlash = 1; shake = Math.max(shake, 0.35);
+  sfx.hurt();
+  if (o.kx || o.kz){ player.kx += o.kx; player.kz += o.kz; }
+  if (o.vy){ player.vy = o.vy; player.onGround = false; }
+  if (o.acid) acidFlash = 1;
+  if (player.hp <= 0) localDown();
+}
+function localDown(){
+  if (!net.mode){ die(); return; }
+  player.down = true; player.hp = 0; firing = false; reloading = 0;
+  announce('You are down', 'You rise again when the wave is cleared', 4);
+  if (net.mode === 'host'){ bcast({ t: 'down', id: net.myId, name: net.myName }); checkWipe(); }
+}
+function revivePlayer(hp){
+  player.down = false; player.hp = hp; hurtFlash = 0;
+  announce('Back on your feet', '', 2);
+}
+function onDown(id, name){ if (id !== net.myId) announce(name + ' is down', 'Clear the wave to bring them back', 2.4); }
+function checkWipe(){
+  if (net.mode !== 'host' || state === 'dead' || !player.down) return;
+  for (const rp of net.players.values()) if (rp.alive && rp.inGame) return;
+  partyOver();
+}
+function healAll(n){
+  if (!player.down) player.hp = Math.min(100, player.hp + n);
+  if (net.mode === 'host') for (const rp of net.players.values()) if (rp.alive) rp.hp = Math.min(100, rp.hp + n);
+}
+
+// ---------- shared effects: run here and on every client ----------
+function fx(k, x, y, z){
+  playFx(k, x, y, z);
+  if (net.mode === 'host') bcast({ t: 'fx', k, x: r2(x || 0), y: r2(y || 0), z: r2(z || 0) });
+}
+function playFx(k, x, y, z){
+  const d = distLocal(x, z);
+  switch (k){
+    case 'rise': sfx.rise(d); break;
+    case 'bossRise': sfx.bossRise(); shake = Math.max(shake, 0.3); break;
+    case 'roar': sfx.roar(d); break;
+    case 'scream': sfx.scream(d); break;
+    case 'spit': sfx.spit(d); break;
+    case 'wave': sfx.wave(); break;
+    case 'splash': acidSplash(tmpV.set(x, y, z), 14); sfx.splash(d); break;
+    case 'summon': burst(tmpV.set(x, y, z), 20, [0x9fe8ff, 0xdfe8f0, 0x5a7080], 5, 0.08, 1.2, 1); break;
+    case 'slam':
+      for (let ring = 1; ring <= 3; ring++) for (let i = 0; i < 14; i++){
+        const a = i / 14 * Math.PI * 2;
+        emit(tmpV.set(x + Math.cos(a) * ring * 1.3, 0.1, z + Math.sin(a) * ring * 1.3), i % 2 ? 0x2a2319 : 0x3a3024, 3, 0.16, 0.9, 4 - ring);
+      }
+      sfx.slam(d);
+      if (d < 14) shake = Math.max(shake, 0.6 * (1 - d / 14) + 0.1);
+      break;
+  }
+}
+function announceAll(big, small, dur){
+  announce(big, small, dur);
+  if (net.mode === 'host') bcast({ t: 'msg', b: big, s: small || '', d: dur || 2.5 });
+}
+
+function registerZombie(z){
+  z.id = ++zid;
+  zombies.push(z); zMap.set(z.id, z);
+  if (net.mode === 'host') bcast(spawnMsg(z));
+}
+function spawnMsg(z){
+  return { t: 'zs', id: z.id, ty: z.type, x: r2(z.g.position.x), z: r2(z.g.position.z), lk: z.look, rm: z.riseMax, r: r2(Math.max(0, z.rise)), mh: z.maxHp || 0, hp: z.boss ? Math.round(z.hp) : 0 };
+}
 function spawnBoss(type){
+  const c = randomTarget();
   for (let tries = 0; tries < 40; tries++){
     const a = R() * Math.PI * 2, d = 16 + R() * 8;
-    const x = player.pos.x + Math.cos(a) * d, z = player.pos.z + Math.sin(a) * d;
+    const x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
     if (!freeSpot(x, z, 1.2)) continue;
     const b = makeZombie(x, z, type);
-    zombies.push(b);
+    registerZombie(b);
     addBossBar(b);
-    announce(b.name, BOSSES[type].tag, 3.2);
-    sfx.bossRise(); shake = Math.max(shake, 0.3);
+    announceAll(b.name, BOSSES[type].tag, 3.2);
+    fx('bossRise', x, 0, z);
     return true;
   }
   return false;
@@ -694,34 +872,29 @@ function addBossBar(b){
   el.querySelector('.bn').textContent = b.name;
   $('bosses').appendChild(el);
   b.bar = el; b.barFill = el.querySelector('.bf');
+  b.barFill.style.width = Math.max(0, b.hp / b.maxHp * 100) + '%';
 }
 
 // --- boss abilities ---
 const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3();
 function bruteSlam(z){
   const p = z.g.position;
-  const dist = Math.hypot(player.pos.x - p.x, player.pos.z - p.z);
-  for (let ring = 1; ring <= 3; ring++){
-    for (let i = 0; i < 14; i++){
-      const a = i / 14 * Math.PI * 2;
-      tmpV.set(p.x + Math.cos(a) * ring * 1.3, 0.1, p.z + Math.sin(a) * ring * 1.3);
-      emit(tmpV, i % 2 ? 0x2a2319 : 0x3a3024, 3, 0.16, 0.9, 4 - ring);
+  fx('slam', p.x, 0, p.z);
+  for (const tg of TG){
+    const dist = Math.hypot(tg.x - p.x, tg.z - p.z);
+    if (dist < 4.6 && tg.y < 0.6){
+      const k = 9 / Math.max(dist, 0.5);
+      hurtTarget(tg, Math.round(10 + 18 * (1 - dist / 4.6)), { kx: (tg.x - p.x) * k, kz: (tg.z - p.z) * k, vy: 4 });
     }
   }
-  sfx.slam(dist);
-  if (dist < 14) shake = Math.max(shake, 0.6 * (1 - dist / 14) + 0.1);
-  if (dist < 4.6 && player.pos.y < 0.6 && state === 'playing'){
-    damagePlayer(Math.round(10 + 18 * (1 - dist / 4.6)));
-    const k = 9 / Math.max(dist, 0.5);
-    player.kx += (player.pos.x - p.x) * k; player.kz += (player.pos.z - p.z) * k;
-    player.vy = 4; player.onGround = false;
-  }
 }
+let projId = 0;
 function spit(z){
+  const tg = z.tg; if (!tg) return;
   z.head.getWorldPosition(tmpV); tmpV.y += 0.2 * z.scale;
-  const target = tmpV2.set(player.pos.x, player.pos.y + 1.1, player.pos.z);
+  const target = tmpV2.set(tg.x, tg.y + 1.1, tg.z);
   const d0 = tmpV.distanceTo(target), speed = 15, tf = d0 / speed;
-  target.x += player.vx * tf * 0.75; target.z += player.vz * tf * 0.75;
+  target.x += (tg.vx || 0) * tf * 0.75; target.z += (tg.vz || 0) * tf * 0.75;
   const base = target.clone().sub(tmpV);
   const flat = Math.hypot(base.x, base.z);
   z.shots++;
@@ -734,36 +907,39 @@ function spit(z){
     const m = new THREE.Mesh(BOX, ACID_MAT);
     m.scale.setScalar(0.3); m.position.copy(tmpV);
     scene.add(m);
-    projectiles.push({ m, v, life: 4 });
+    projectiles.push({ id: ++projId, m, v, life: 4 });
   }
   z.spitAnim = 0.35;
-  sfx.spit(Math.hypot(player.pos.x - z.g.position.x, player.pos.z - z.g.position.z));
+  fx('spit', z.g.position.x, 0, z.g.position.z);
 }
 function acidSplash(pos, n){
   burst(pos, n, [0x9dff3a, 0x6fbf20, 0xc8ff7a], 4, 0.1, 0.8, 1.5);
+}
+function stepGlob(m, v, dt){
+  v.y -= 7 * dt;
+  m.position.addScaledVector(v, dt);
+  m.rotation.x += dt * 9; m.rotation.y += dt * 7;
+  if (R() < dt * 30) emit(m.position, 0x9dff3a, 0.6, 0.06, 0.4, 0);
 }
 function updateProjectiles(dt){
   for (let i = projectiles.length - 1; i >= 0; i--){
     const pr = projectiles[i], m = pr.m;
     pr.life -= dt;
-    pr.v.y -= 7 * dt;
-    m.position.addScaledVector(pr.v, dt);
-    m.rotation.x += dt * 9; m.rotation.y += dt * 7;
-    if (R() < dt * 30) emit(m.position, 0x9dff3a, 0.6, 0.06, 0.4, 0);
+    stepGlob(m, pr.v, dt);
     let hit = false;
-    const px = player.pos.x - m.position.x, py = player.pos.y + 1.0 - m.position.y, pz = player.pos.z - m.position.z;
-    if (px * px + pz * pz < 0.5 && Math.abs(py) < 1.0 && state === 'playing'){
-      damagePlayer(13); acidFlash = 1; hit = true;
-    } else if (m.position.y < 0.1) hit = true;
-    else {
-      for (const c of colliders){
+    for (const tg of TG){
+      const px = tg.x - m.position.x, py = tg.y + 1.0 - m.position.y, pz = tg.z - m.position.z;
+      if (px * px + pz * pz < 0.5 && Math.abs(py) < 1.0){ hurtTarget(tg, 13, { acid: 1 }); hit = true; break; }
+    }
+    if (!hit){
+      if (m.position.y < 0.1) hit = true;
+      else for (const c of colliders){
         const dx = m.position.x - c.x, dz = m.position.z - c.z;
         if (dx * dx + dz * dz < (c.r + 0.15) ** 2 && m.position.y < c.h){ hit = true; break; }
       }
     }
     if (hit || pr.life <= 0){
-      acidSplash(m.position, hit ? 14 : 4);
-      if (hit) sfx.splash(Math.hypot(px, pz));
+      if (hit) fx('splash', m.position.x, m.position.y, m.position.z); else acidSplash(m.position, 4);
       scene.remove(m); projectiles.splice(i, 1);
     }
   }
@@ -777,36 +953,36 @@ function summon(z){
     if (!freeSpot(x, zz, 0.8)) continue;
     const w = makeZombie(x, zz);
     w.rise = w.riseMax = 1.0;
-    zombies.push(w); made++;
+    registerZombie(w); made++;
   }
-  burst(tmpV.set(p.x, 2.5, p.z), 20, [0x9fe8ff, 0xdfe8f0, 0x5a7080], 5, 0.08, 1.2, 1);
+  fx('summon', p.x, 2.5, p.z);
 }
 // returns movement override for this frame, or null to chase normally
 function bossThink(z, dt, dx, dz, dist){
-  const ang = Math.atan2(dx, dz);
+  const ang = Math.atan2(dx, dz), p = z.g.position;
   if (z.type === 'brute'){
     if (z.slamT > 0){ z.slamT -= dt; if (z.slamT <= 0){ bruteSlam(z); z.lunge = 0.35; } return { spd: 0 }; }
     if (z.chargeT > 0){
       z.chargeT -= dt;
-      if (dist < 2 && state === 'playing'){
-        z.chargeT = 0;
-        damagePlayer(24);
-        player.kx += Math.sin(z.chargeA) * 11; player.kz += Math.cos(z.chargeA) * 11;
-        shake = Math.max(shake, 0.5);
+      for (const tg of TG){
+        if (Math.hypot(tg.x - p.x, tg.z - p.z) < 2){
+          z.chargeT = 0;
+          hurtTarget(tg, 24, { kx: Math.sin(z.chargeA) * 11, kz: Math.cos(z.chargeA) * 11 });
+          break;
+        }
       }
-      if (R() < dt * 25) emit(tmpV.set(z.g.position.x, 0.1, z.g.position.z), 0x2a2319, 3, 0.14, 0.7, 2);
       return { spd: z.speed * 4.2, stopAt: 0, a: z.chargeA };
     }
     z.abilT -= dt;
-    if (z.abilT <= 0 && dist < 3.8){ z.slamT = 0.9; z.abilT = 3; sfx.roar(dist); return { spd: 0 }; }
-    if (z.abilT <= 0 && dist > 7 && dist < 20){ z.chargeT = 1.4; z.chargeA = ang; z.abilT = 5.5; sfx.roar(dist); return { spd: 0 }; }
+    if (z.abilT <= 0 && dist < 3.8){ z.slamT = 0.9; z.abilT = 3; fx('roar', p.x, 0, p.z); return { spd: 0 }; }
+    if (z.abilT <= 0 && dist > 7 && dist < 20){ z.chargeT = 1.4; z.chargeA = ang; z.abilT = 5.5; fx('roar', p.x, 0, p.z); return { spd: 0 }; }
     return null;
   }
   if (z.type === 'spitter'){
     z.abilT -= dt;
     if (z.abilT <= 0 && dist < 32){ z.abilT = 1.6 + R() * 0.8; spit(z); }
     z.strafeT -= dt; if (z.strafeT <= 0){ z.strafe *= -1; z.strafeT = 1.8 + R() * 2; }
-    // keep a firing distance of 9 to 16 and circle the player
+    // keep a firing distance of 9 to 16 and circle the target
     let a = ang + z.strafe * 1.25, spd = z.speed;
     if (dist < 9){ a = ang + Math.PI + z.strafe * 0.5; spd = z.speed * 1.2; }
     else if (dist > 16) a = ang + z.strafe * 0.3;
@@ -815,7 +991,7 @@ function bossThink(z, dt, dx, dz, dist){
   if (z.type === 'widow'){
     if (z.castT > 0){ z.castT -= dt; if (z.castT <= 0) summon(z); return { spd: 0 }; }
     z.abilT -= dt;
-    if (z.abilT <= 0 && dist < 30){ z.castT = 1.2; z.abilT = 7.5; sfx.scream(dist); return { spd: 0 }; }
+    if (z.abilT <= 0 && dist < 30){ z.castT = 1.2; z.abilT = 7.5; fx('scream', p.x, 0, p.z); return { spd: 0 }; }
     // hangs back a little while her children close in
     return dist < 6 ? null : { spd: z.speed, stopAt: 5 };
   }
@@ -823,28 +999,35 @@ function bossThink(z, dt, dx, dz, dist){
 }
 
 function spawnZombie(){
+  const c = randomTarget();
   for (let tries = 0; tries < 30; tries++){
     const a = R() * Math.PI * 2, d = 13 + R() * 14;
-    const x = player.pos.x + Math.cos(a) * d, z = player.pos.z + Math.sin(a) * d;
-    if (Math.abs(x) > LIMIT || Math.abs(z) > LIMIT) continue;
-    let ok = true;
-    for (const c of colliders) if ((c.x - x) ** 2 + (c.z - z) ** 2 < (c.r + 0.8) ** 2) { ok = false; break; }
-    if (!ok) continue;
-    const zz = makeZombie(x, z);
-    zombies.push(zz);
-    sfx.rise(d);
+    const x = c.x + Math.cos(a) * d, z = c.z + Math.sin(a) * d;
+    if (!freeSpot(x, z, 0.8)) continue;
+    registerZombie(makeZombie(x, z));
+    fx('rise', x, 0, z);
     return true;
   }
   return false;
 }
 
-function killZombie(z, dir){
+// host / solo: a zombie dies, credit the shooter, tell everyone
+function killZombie(z, dir, shooter){
+  if (!z.alive) return;
+  killVisual(z, dir);
+  if (shooter) shooter.kills++; else kills++;
+  if (net.mode === 'host') bcast({ t: 'zk', id: z.id, dx: r2(dir.x), dz: r2(dir.z) });
+  if (z.boss){
+    bossKills++;
+    healAll(20);
+    announceAll(z.name + ' is dead', '+20 health', 2.6);
+  }
+}
+function killVisual(z, dir){
   z.alive = false;
-  kills++;
-  const wp = new THREE.Vector3();
+  zMap.delete(z.id);
   z.meshes.forEach(m => {
     scene.attach(m);
-    m.getWorldPosition(wp);
     m.material.transparent = true;
     debris.push({
       m, life: 3.5 + R(),
@@ -857,12 +1040,22 @@ function killZombie(z, dir){
   scene.remove(z.g);
   sfx.splat();
   if (z.boss){
-    bossKills++;
     if (z.bar) z.bar.remove();
-    player.hp = Math.min(100, player.hp + 20);
-    announce(z.name + ' is dead', '+20 health', 2.6);
     shake = Math.max(shake, 0.4);
     sfx.bossDie();
+  }
+}
+function applyHit(z, n, head, d, push, shooter){
+  if (!z.alive) return;
+  z.hp -= n;
+  z.flash = 0.08; z.mats.forEach(m => m.emissive.setHex(0x661410));
+  const pk = z.boss ? 0.12 : 1;
+  z.kx += d.x * push * pk; z.kz += d.z * push * pk;
+  if (z.bar) z.barFill.style.width = Math.max(0, z.hp / z.maxHp * 100) + '%';
+  if (z.rise > 0) z.rise = Math.max(0, z.rise - 0.15);
+  if (z.hp <= 0){
+    if (head){ if (shooter) shooter.heads++; else heads++; }
+    killZombie(z, d, shooter);
   }
 }
 
@@ -892,33 +1085,80 @@ function pushOut(p, rad){
   p.z = Math.max(-LIMIT, Math.min(LIMIT, p.z));
 }
 
+// --- zombie visuals shared by the host's simulation and the clients' puppets ---
+function riseVisual(z, t, dt){
+  const g = z.g, p = g.position;
+  p.y = -z.sink * Math.max(0, z.rise / z.riseMax);
+  g.rotation.z = Math.sin(t * 20 + z.wob) * 0.05;
+  if (R() < dt * (z.boss ? 50 : 14)) emit(tmpV.set(p.x + (R() - 0.5) * z.scale, 0.05, p.z + (R() - 0.5) * z.scale), R() < 0.5 ? 0x2a2319 : 0x1c2918, 3, 0.12 * z.scale, 0.8, 2.5);
+  z.armL.rotation.x = -2.6 + Math.sin(t * 9 + z.wob) * 0.3; z.armR.rotation.x = -2.6 + Math.cos(t * 9 + z.wob) * 0.3;
+}
+function standHeight(z, t){ return z.type === 'widow' ? 0.25 + Math.sin(t * 2 + z.wob) * 0.12 : 0; }
+function animateZombie(z, dt, t, moving, spd){
+  const p = z.g.position;
+  z.phase += dt * (moving ? spd * 2.6 / z.scale : 1);
+  const sw = moving ? Math.sin(z.phase) * (z.runner ? 0.85 : 0.55) : 0;
+  z.legL.rotation.x = sw; z.legR.rotation.x = -sw;
+  z.torso.rotation.x = z.runner ? 0.3 : 0.12 + Math.sin(z.phase * 0.5) * 0.05;
+  z.torso.position.y = 0.8 + Math.abs(Math.cos(z.phase)) * 0.05;
+  z.torso.rotation.z = Math.sin(z.phase * 0.5) * 0.08;
+  const reach = z.lunge > 0 ? -1.75 - Math.sin((z.lunge / 0.35) * Math.PI) * 0.5 : -1.35;
+  z.armL.rotation.x = reach + Math.sin(z.phase * 0.8) * 0.15;
+  z.armR.rotation.x = reach + Math.cos(z.phase * 0.8) * 0.15;
+  if (z.lunge > 0) z.lunge -= dt;
+  if (z.type === 'brute'){
+    if (z.slamT > 0){ const k = Math.min(1, (0.9 - z.slamT) / 0.5); z.armL.rotation.x = z.armR.rotation.x = -1.35 - 1.7 * k; z.torso.rotation.x = -0.25 * k; }
+    if (z.chargeT > 0){
+      z.torso.rotation.x = 0.55; z.armL.rotation.x = z.armR.rotation.x = -0.6;
+      if (R() < dt * 25) emit(tmpV.set(p.x, 0.1, p.z), 0x2a2319, 3, 0.14, 0.7, 2);
+    }
+  } else if (z.type === 'spitter'){
+    if (z.spitAnim > 0){ z.spitAnim -= dt; const k = Math.sin((1 - z.spitAnim / 0.35) * Math.PI); z.head.rotation.x = -0.6 * k + 0.3 * (1 - k); z.torso.rotation.x = 0.25 * k; }
+    else z.head.rotation.x = 0;
+    z.armL.rotation.x = -0.4 + Math.sin(z.phase) * 0.3; z.armR.rotation.x = -0.4 - Math.sin(z.phase) * 0.3;
+  } else if (z.type === 'widow'){
+    if (z.castT > 0){
+      z.armL.rotation.x = z.armR.rotation.x = -2.9 + Math.sin(t * 40) * 0.08;
+      z.head.rotation.x = -0.5; z.torso.rotation.x = -0.15;
+      if (R() < dt * 30) emit(tmpV.set(p.x + (R() - 0.5) * 6, 0.05, p.z + (R() - 0.5) * 6), 0x2a2319, 3, 0.14, 0.8, 3);
+    } else { z.head.rotation.x = 0.15; z.legL.rotation.x = z.legR.rotation.x = 0; }
+  }
+}
+function groanTick(z, dt){
+  z.groanT -= dt;
+  if (z.groanT > 0) return;
+  z.groanT = (z.boss ? 2.5 : 3) + R() * 6;
+  const p = z.g.position, dx = p.x - player.pos.x, dz = p.z - player.pos.z, d = Math.hypot(dx, dz) || 0.001;
+  const rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw);
+  sfx.groan(d, (dx * rx + dz * rz) / d, z.pitch, z.boss ? 1.8 : 1);
+}
+function faceToward(z, ty, dt, rate){
+  let dy = ty - z.yaw;
+  dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+  z.yaw += dy * Math.min(1, dt * rate);
+  z.g.rotation.y = z.yaw;
+}
+
+// host / solo: full zombie AI
 function updateZombies(dt, t){
-  const right = { x: Math.cos(player.yaw), z: -Math.sin(player.yaw) };
   for (let i = zombies.length - 1; i >= 0; i--){
     const z = zombies[i];
     if (!z.alive){ zombies.splice(i, 1); continue; }
     const g = z.g, p = g.position;
-    const dx = player.pos.x - p.x, dz = player.pos.z - p.z, dist = Math.hypot(dx, dz) || 0.001;
-    // face player
-    let ty = Math.atan2(dx, dz) + Math.sin(t * 0.7 + z.wob) * 0.25, dy = ty - z.yaw;
-    dy = Math.atan2(Math.sin(dy), Math.cos(dy)); z.yaw += dy * Math.min(1, dt * 4); g.rotation.y = z.yaw;
+    const tg = nearestTarget(p.x, p.z); z.tg = tg;
+    // with nobody left to chase they wander aimlessly
+    const tx = tg ? tg.x : p.x + Math.sin(t * 0.2 + z.wob) * 10, tz = tg ? tg.z : p.z + Math.cos(t * 0.2 + z.wob) * 10;
+    const dx = tx - p.x, dz = tz - p.z, dist = Math.hypot(dx, dz) || 0.001;
+    faceToward(z, Math.atan2(dx, dz) + Math.sin(t * 0.7 + z.wob) * 0.25, dt, 4);
     if (z.flash > 0){ z.flash -= dt; if (z.flash <= 0) z.mats.forEach(m => m.emissive.setHex(0)); }
-    if (z.rise > 0){
-      z.rise -= dt;
-      p.y = -z.sink * Math.max(0, z.rise / z.riseMax);
-      g.rotation.z = Math.sin(t * 20 + z.wob) * 0.05;
-      if (R() < dt * (z.boss ? 50 : 14)) emit(new THREE.Vector3(p.x + (R() - 0.5) * z.scale, 0.05, p.z + (R() - 0.5) * z.scale), R() < 0.5 ? 0x2a2319 : 0x1c2918, 3, 0.12 * z.scale, 0.8, 2.5);
-      z.armL.rotation.x = -2.6 + Math.sin(t * 9 + z.wob) * 0.3; z.armR.rotation.x = -2.6 + Math.cos(t * 9 + z.wob) * 0.3;
-      continue;
-    }
-    p.y = z.type === 'widow' ? 0.25 + Math.sin(t * 2 + z.wob) * 0.12 : 0;
+    if (z.rise > 0){ z.rise -= dt; riseVisual(z, t, dt); continue; }
+    p.y = standHeight(z, t);
     g.rotation.z = 0;
-    // move
-    let spd = z.speed, stopAt = z.reach * 0.75, dirA = Math.atan2(dx, dz) + Math.sin(t * 0.9 + z.wob) * (z.boss ? 0.15 : 0.35);
-    if (z.boss){
+    let spd = tg ? z.speed : z.speed * 0.3, stopAt = z.reach * 0.75, dirA = Math.atan2(dx, dz) + Math.sin(t * 0.9 + z.wob) * (z.boss ? 0.15 : 0.35);
+    if (z.boss && tg){
       const o = bossThink(z, dt, dx, dz, dist);
       if (!z.alive) continue;
-      if (o){ spd = o.spd; if (o.stopAt !== undefined) stopAt = o.stopAt; if (o.a !== undefined){ dirA = o.a; z.yaw = g.rotation.y = z.chargeT > 0 ? o.a : z.yaw; } }
+      if (o){ spd = o.spd; if (o.stopAt !== undefined) stopAt = o.stopAt; if (o.a !== undefined){ dirA = o.a; if (z.chargeT > 0){ z.yaw = g.rotation.y = o.a; } } }
     }
     let mvx = 0, mvz = 0;
     const moving = dist > stopAt && spd > 0;
@@ -934,59 +1174,47 @@ function updateZombies(dt, t){
       }
     }
     pushOut(p, z.rad * 0.85);
-    // animate
-    if (moving && spd > 0) z.lastSpd = spd;
-    z.phase += dt * (moving ? spd * 2.6 / z.scale : 1);
-    const sw = moving ? Math.sin(z.phase) * (z.runner ? 0.85 : 0.55) : 0;
-    z.legL.rotation.x = sw; z.legR.rotation.x = -sw;
-    z.torso.rotation.x = z.runner ? 0.3 : 0.12 + Math.sin(z.phase * 0.5) * 0.05;
-    z.torso.position.y = 0.8 + Math.abs(Math.cos(z.phase)) * 0.05;
-    z.torso.rotation.z = Math.sin(z.phase * 0.5) * 0.08;
-    const reach = z.lunge > 0 ? -1.75 - Math.sin((z.lunge / 0.35) * Math.PI) * 0.5 : -1.35;
-    z.armL.rotation.x = reach + Math.sin(z.phase * 0.8) * 0.15;
-    z.armR.rotation.x = reach + Math.cos(z.phase * 0.8) * 0.15;
-    if (z.lunge > 0) z.lunge -= dt;
-    // boss poses
-    if (z.type === 'brute'){
-      if (z.slamT > 0){ const k = Math.min(1, (0.9 - z.slamT) / 0.5); z.armL.rotation.x = z.armR.rotation.x = -1.35 - 1.7 * k; z.torso.rotation.x = -0.25 * k; }
-      if (z.chargeT > 0){ z.torso.rotation.x = 0.55; z.armL.rotation.x = z.armR.rotation.x = -0.6; }
-    } else if (z.type === 'spitter'){
-      if (z.spitAnim > 0){ z.spitAnim -= dt; const k = Math.sin((1 - z.spitAnim / 0.35) * Math.PI); z.head.rotation.x = -0.6 * k + 0.3 * (1 - k); z.torso.rotation.x = 0.25 * k; }
-      else z.head.rotation.x = 0;
-      z.armL.rotation.x = -0.4 + Math.sin(z.phase) * 0.3; z.armR.rotation.x = -0.4 - Math.sin(z.phase) * 0.3;
-    } else if (z.type === 'widow'){
-      if (z.castT > 0){
-        z.armL.rotation.x = z.armR.rotation.x = -2.9 + Math.sin(t * 40) * 0.08;
-        z.head.rotation.x = -0.5; z.torso.rotation.x = -0.15;
-        if (R() < dt * 30) emit(tmpV.set(p.x + (R() - 0.5) * 6, 0.05, p.z + (R() - 0.5) * 6), 0x2a2319, 3, 0.14, 0.8, 3);
-      } else { z.head.rotation.x = 0.15; z.legL.rotation.x = z.legR.rotation.x = 0; }
-    }
+    animateZombie(z, dt, t, moving, spd);
     // melee
     z.atk -= dt;
-    if (dist < z.reach && z.atk <= 0 && state === 'playing' && !(z.slamT > 0) && !(z.castT > 0)){
+    if (tg && dist < z.reach && z.atk <= 0 && !(z.slamT > 0) && !(z.castT > 0)){
       z.atk = z.boss ? 1.4 : 1.1; z.lunge = 0.35;
-      damagePlayer(z.dmg);
+      hurtTarget(tg, z.dmg);
     }
-    // groan
-    z.groanT -= dt;
-    if (z.groanT <= 0){ z.groanT = (z.boss ? 2.5 : 3) + R() * 6; const pan = (dx * -right.x + dz * -right.z) / dist; sfx.groan(dist, pan, z.pitch, z.boss ? 1.8 : 1); }
+    groanTick(z, dt);
   }
 }
 
-function damagePlayer(n){
-  player.hp = Math.max(0, player.hp - n);
-  hurtFlash = 1; shake = 0.35;
-  sfx.hurt();
-  if (player.hp <= 0) die();
+// client: zombies are puppets that follow the host's snapshots
+function updatePuppets(dt, t){
+  for (let i = zombies.length - 1; i >= 0; i--){
+    const z = zombies[i];
+    if (!z.alive){ zombies.splice(i, 1); continue; }
+    const g = z.g, p = g.position, ox = p.x, oz = p.z;
+    if (z.flash > 0){ z.flash -= dt; if (z.flash <= 0) z.mats.forEach(m => m.emissive.setHex(0)); }
+    if (z.nx !== undefined){
+      if (Math.abs(z.nx - p.x) + Math.abs(z.nz - p.z) > 6){ p.x = z.nx; p.z = z.nz; }
+      else { const k = Math.min(1, dt * 10); p.x += (z.nx - p.x) * k; p.z += (z.nz - p.z) * k; }
+      faceToward(z, z.nyaw, dt, 10);
+    }
+    if (z.rise > 0){ z.rise -= dt; riseVisual(z, t, dt); continue; }
+    p.y = standHeight(z, t);
+    g.rotation.z = 0;
+    const sp = dt > 0 ? Math.hypot(p.x - ox, p.z - oz) / dt : 0;
+    z.mv = (z.mv || 0) * 0.8 + sp * 0.2;
+    animateZombie(z, dt, t, z.mv > 0.3, z.mv);
+    groanTick(z, dt);
+  }
 }
 
 // ---------- shooting ----------
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 let hitmT = 0;
+const pendingHits = [], hitDir = new THREE.Vector3();
 function shoot(){
   const w = WEAPONS[cur];
-  if (swapT > 0 || fireCd > 0) return;
+  if (swapT > 0 || fireCd > 0 || player.down) return;
   if (reloading > 0){
     // a shotgun can cut its shell-by-shell reload short if it has something loaded
     if (w.shell && w.ammo > 0) reloading = 0; else return;
@@ -1011,6 +1239,11 @@ function shoot(){
   if (anyHit){
     sfx.hit(anyHead);
     const hm = $('hitm'); hm.className = 'on' + (anyHead ? ' head' : ''); hitmT = 0.12;
+  }
+  netShot(cur);
+  if (pendingHits.length){
+    send(net.hostConn, { t: 'hit', h: pendingHits.slice(), w: cur, dx: r2(hitDir.x), dz: r2(hitDir.z) });
+    pendingHits.length = 0;
   }
   if (w.ammo === 0) setTimeout(() => { if (WEAPONS[cur] === w && w.ammo === 0) startReload(); }, w.shell ? 450 : 200);
 }
@@ -1038,14 +1271,13 @@ function fireRay(w, meshes){
   if (hitObj === 'ground'){ burst(hitPoint, fx, [0x2a2319, 0x1c2918], 2.5, 0.08, 0.6, 2.5); return null; }
   const z = hitObj.userData.z, head = hitObj.userData.tag === 'head';
   if (!z.alive) return null;
-  z.hp -= head ? w.head : w.body;
-  z.flash = 0.08; z.mats.forEach(m => m.emissive.setHex(0x661410));
-  const pk = z.boss ? 0.12 : 1;
-  z.kx += d.x * w.push * pk; z.kz += d.z * w.push * pk;
-  if (z.bar) z.barFill.style.width = Math.max(0, z.hp / z.maxHp * 100) + '%';
+  const n = head ? w.head : w.body;
   burst(hitPoint, head ? 12 : 6, [0x6a0f0b, 0x3a5e2a, 0x2a0606], 4, 0.08, 0.8, 1);
-  if (z.rise > 0) z.rise = Math.max(0, z.rise - 0.15);
-  if (z.hp <= 0){ if (head) heads++; killZombie(z, d); }
+  if (net.mode === 'client'){
+    // the host owns zombie health: show the hit now, send it to the host
+    z.flash = 0.08; z.mats.forEach(m => m.emissive.setHex(0x661410));
+    pendingHits.push([z.id, n, head ? 1 : 0]); hitDir.copy(d);
+  } else applyHit(z, n, head, d, w.push, null);
   return head ? 'head' : 'body';
 }
 function startReload(){
@@ -1070,24 +1302,30 @@ function updateWaves(dt){
   if (toSpawn === 0 && zombies.length === 0 && bossQueue.length === 0){
     if (wave > 0 && !waveCleared){
       waveCleared = true; betweenT = 5;
-      player.hp = Math.min(100, player.hp + 25);
-      announce('The woods go quiet', 'Wave ' + wave + ' survived · +25 health', 3);
+      // everyone heals, and anyone who went down gets back up
+      let revived = false;
+      if (player.down){ revivePlayer(50); revived = true; } else player.hp = Math.min(100, player.hp + 25);
+      if (net.mode === 'host') for (const rp of net.players.values()){
+        if (!rp.inGame) continue;
+        if (rp.alive) rp.hp = Math.min(100, rp.hp + 25); else { rp.alive = true; rp.hp = 50; revived = true; }
+      }
+      announceAll('The woods go quiet', 'Wave ' + wave + ' survived · +25 health' + (revived ? ' · the fallen rise' : ''), 3);
     }
     betweenT -= dt;
     if (betweenT <= 0){
       wave++; waveCleared = false;
-      toSpawn = 4 + wave * 3; spawnT = 0.5;
+      toSpawn = Math.round((4 + wave * 3) * (1 + 0.5 * (partySize() - 1))); spawnT = 0.5;
       if (wave % 3 === 0){
         // every third wave brings a boss; from wave 12 on, two at once
         const k = wave / 3 - 1;
         bossQueue.push(BOSS_ORDER[k % 3]);
         if (wave >= 12) bossQueue.push(BOSS_ORDER[(k + 1) % 3]);
         toSpawn = Math.round(toSpawn * 0.6); bossT = 4;
-        announce('Wave ' + wave, 'Something big is waking up', 2.6);
+        announceAll('Wave ' + wave, 'Something big is waking up', 2.6);
       } else {
-        announce('Wave ' + wave, wave === 1 ? 'They are coming up through the moss' : (wave >= 3 ? 'Some of them run now' : 'More of them'), 2.6);
+        announceAll('Wave ' + wave, wave === 1 ? 'They are coming up through the moss' : (wave >= 3 ? 'Some of them run now' : 'More of them'), 2.6);
       }
-      sfx.wave();
+      fx('wave', player.pos.x, 0, player.pos.z);
     }
   }
   if (bossQueue.length){
@@ -1096,7 +1334,7 @@ function updateWaves(dt){
   }
   if (toSpawn > 0){
     spawnT -= dt;
-    if (spawnT <= 0 && zombies.length < 24){
+    if (spawnT <= 0 && zombies.length < 24 + 6 * (partySize() - 1)){
       if (spawnZombie()) toSpawn--;
       spawnT = Math.max(0.35, 1.7 - wave * 0.12) * (0.5 + R());
     }
@@ -1108,10 +1346,11 @@ const hudCache = {};
 function setText(id, v){ if (hudCache[id] !== v){ hudCache[id] = v; $(id).textContent = v; } }
 function updateHUD(){
   setText('wave', String(wave));
-  const left = toSpawn + zombies.length + bossQueue.length;
-  setText('left', wave ? left + (left === 1 ? ' left in the dark' : ' left in the dark') : 'Get ready');
+  const left = net.mode === 'client' ? netLeft : toSpawn + zombies.length + bossQueue.length;
+  setText('left', wave ? left + ' left in the dark' : 'Get ready');
   setText('kills', String(kills));
-  setText('best', best.kills ? 'Best ' + best.kills : '');
+  setText('best', net.mode ? (player.down ? 'You are down' : '') : (best.kills ? 'Best ' + best.kills : ''));
+  updatePartyHUD();
   const w = WEAPONS[cur];
   setText('wname', w.name);
   setText('ammo', String(w.ammo));
@@ -1129,9 +1368,15 @@ function updateHUD(){
 const canvas = renderer.domElement;
 function show(which){
   $('screen').hidden = !which;
-  ['menu', 'paused', 'dead'].forEach(k => { $(k).hidden = k !== which; });
-  $('hud').hidden = which === 'menu';
+  ['menu', 'lobby', 'paused', 'dead'].forEach(k => { $(k).hidden = k !== which; });
+  $('hud').hidden = which === 'menu' || which === 'lobby';
   $('touch').hidden = !isTouch || !!which;
+  // multiplayer wording on the pause screen: the world keeps going
+  const mp = !!net.mode;
+  $('pauseTitle').textContent = mp ? (net.joinPending ? 'The night begins' : 'Menu') : 'Paused';
+  $('pauseTag').textContent = mp ? (net.joinPending ? 'Your party is already in the woods.' : 'The fight goes on while you are here.') : "The dead are patient. They'll wait.";
+  $('resume').textContent = mp && net.joinPending ? 'Jump in' : 'Resume';
+  $('leave2').hidden = !mp;
 }
 function lock(){
   initAudio();
@@ -1143,7 +1388,7 @@ function lock(){
         const r = fs.call(el); if (r && r.then) r.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
       }
     } catch (e) {}
-    if (state === 'menu' || state === 'paused'){ state = 'playing'; show(null); clock.getDelta(); }
+    if (state === 'menu' || state === 'paused'){ state = 'playing'; net.joinPending = false; show(null); clock.getDelta(); }
     return;
   }
   try {
@@ -1153,7 +1398,7 @@ function lock(){
 }
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement === canvas){
-    if (state === 'menu' || state === 'paused'){ state = 'playing'; show(null); clock.getDelta(); }
+    if (state === 'menu' || state === 'paused'){ state = 'playing'; net.joinPending = false; show(null); clock.getDelta(); }
   } else if (state === 'playing'){
     state = 'paused'; firing = false; show('paused');
   }
@@ -1161,7 +1406,10 @@ document.addEventListener('pointerlockchange', () => {
 document.addEventListener('pointerlockerror', () => { $('note').textContent = $('note2').textContent = 'Mouse lock was blocked. Wait a second and click again.'; });
 $('play').addEventListener('click', () => { resetGame(); lock(); });
 $('resume').addEventListener('click', lock);
-$('again').addEventListener('click', () => { resetGame(); lock(); });
+$('again').addEventListener('click', () => {
+  if (net.mode === 'host') startParty();
+  else if (!net.mode){ resetGame(); lock(); }
+});
 
 document.addEventListener('mousemove', e => {
   if (state !== 'playing') return;
@@ -1281,7 +1529,13 @@ window.addEventListener('resize', () => {
 });
 
 function resetGame(){
-  zombies.forEach(z => scene.remove(z.g)); zombies.length = 0;
+  resetWorld();
+  state = 'menu';
+}
+function resetWorld(){
+  zombies.forEach(z => { scene.remove(z.g); if (z.bar) z.bar.remove(); }); zombies.length = 0; zMap.clear();
+  netProj.forEach(q => scene.remove(q.m)); netProj.clear();
+  player.down = false; netLeft = 0;
   debris.forEach(d => scene.remove(d.m)); debris.length = 0;
   P.forEach(q => q.life = 0);
   projectiles.forEach(p => scene.remove(p.m)); projectiles.length = 0;
@@ -1295,10 +1549,12 @@ function resetGame(){
   reloading = 0; hurtFlash = 0;
   joy.active = false; joy.x = joy.y = 0;
   $('msg').className = '';
-  state = 'menu';
 }
 function die(){
   state = 'dead'; firing = false;
+  $('deadTitle').textContent = 'You were eaten';
+  $('board').hidden = true; $('leave3').hidden = true;
+  $('again').hidden = false; $('again').disabled = false; $('again').textContent = 'Rise again';
   if (kills > best.kills || wave > best.wave){
     best = { kills: Math.max(kills, best.kills), wave: Math.max(wave, best.wave) };
     try { localStorage.setItem('rotwood-best', JSON.stringify(best)); } catch (e) {}
@@ -1308,9 +1564,476 @@ function die(){
   setTimeout(() => { if (document.pointerLockElement) document.exitPointerLock(); show('dead'); }, 900);
 }
 
+// ---------- teammates ----------
+const SLOT_COLORS = [0xa6d86e, 0xe0a040, 0x6ab0e8, 0xd070c0];
+const SLOT_CSS = ['#a6d86e', '#e0a040', '#6ab0e8', '#d070c0'];
+const coneGeo = new THREE.ConeGeometry(1.2, 7, 14, 1, true);
+coneGeo.translate(0, -3.5, 0); coneGeo.rotateX(Math.PI / 2);
+const coneMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.06, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+function nameSprite(name, css){
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+  const x = c.getContext('2d');
+  x.font = 'bold 28px Silkscreen, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeText(name, 128, 32);
+  x.fillStyle = css; x.fillText(name, 128, 32);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true, fog: false }));
+  sp.scale.set(1.7, 0.42, 1); sp.position.y = 2.35; sp.renderOrder = 10;
+  return sp;
+}
+function makeAvatar(rp){
+  const g = new THREE.Group(); g.rotation.order = 'YXZ'; scene.add(g);
+  const col = SLOT_COLORS[rp.slot % 4], dark = new THREE.Color(col).multiplyScalar(0.55).getHex();
+  const mk = (parent, w, h, d, c, x, y, z, basic) => {
+    const m = new THREE.Mesh(BOX, basic ? new THREE.MeshBasicMaterial({ color: c, fog: false }) : new THREE.MeshLambertMaterial({ color: c }));
+    m.scale.set(w, h, d); m.position.set(x, y, z); parent.add(m); return m;
+  };
+  const piv = (x, y, z) => { const p = new THREE.Group(); p.position.set(x, y, z); return p; };
+  const legL = piv(-0.14, 0.8, 0), legR = piv(0.14, 0.8, 0), body = piv(0, 0.8, 0);
+  g.add(legL, legR, body);
+  for (const l of [legL, legR]){ mk(l, 0.22, 0.8, 0.24, 0x2b2a26, 0, -0.4, 0); mk(l, 0.24, 0.12, 0.3, 0x1a1410, 0, -0.75, -0.03); }
+  mk(body, 0.56, 0.7, 0.32, col, 0, 0.35, 0);
+  mk(body, 0.58, 0.08, 0.34, 0x3a2a1a, 0, 0.04, 0);
+  mk(body, 0.42, 0.46, 0.18, 0x4a3d2a, 0, 0.4, 0.25);
+  const head = piv(0, 0.72, 0); body.add(head);
+  mk(head, 0.42, 0.42, 0.42, 0xd8b48c, 0, 0.21, 0);
+  mk(head, 0.46, 0.12, 0.46, dark, 0, 0.44, 0);
+  mk(head, 0.42, 0.04, 0.2, dark, 0, 0.4, -0.3);
+  const arms = piv(0, 0.6, 0); body.add(arms);
+  mk(arms, 0.16, 0.16, 0.46, col, -0.3, 0, -0.2);
+  mk(arms, 0.16, 0.16, 0.46, col, 0.3, 0, -0.2);
+  mk(arms, 0.09, 0.11, 0.62, 0x222324, 0.14, 0.03, -0.5);
+  const muzzle = mk(arms, 0.16, 0.16, 0.2, 0xffd27a, 0.14, 0.05, -0.86, true); muzzle.visible = false;
+  const cone = new THREE.Mesh(coneGeo, coneMat); cone.position.set(-0.2, 0.05, -0.3); arms.add(cone);
+  mk(arms, 0.08, 0.08, 0.1, 0xfff0c8, -0.2, 0.05, -0.36, true);
+  g.add(nameSprite(rp.name, SLOT_CSS[rp.slot % 4]));
+  return { g, legL, legR, body, head, arms, muzzle, cone, flashT: 0, phase: 0, lie: 0, mv: 0, yaw: rp.yaw || 0 };
+}
+function removeAvatar(rp){ if (rp.av){ scene.remove(rp.av.g); rp.av = null; } }
+function updateAvatars(dt){
+  if (!net.mode) return;
+  for (const rp of net.players.values()){
+    if (!rp.inGame){ if (rp.av) rp.av.g.visible = false; continue; }
+    if (!rp.av || rp.av.name !== rp.name){ removeAvatar(rp); rp.av = makeAvatar(rp); rp.av.name = rp.name; rp.av.g.position.set(rp.x, rp.y, rp.z); }
+    const a = rp.av, g = a.g; g.visible = true;
+    const ox = g.position.x, oz = g.position.z;
+    if (Math.abs(rp.x - ox) + Math.abs(rp.z - oz) > 6) g.position.set(rp.x, rp.y, rp.z);
+    else { const k = Math.min(1, dt * 12); g.position.x += (rp.x - ox) * k; g.position.z += (rp.z - oz) * k; g.position.y += (rp.y - g.position.y) * k; }
+    let dy = rp.yaw - a.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); a.yaw += dy * Math.min(1, dt * 12);
+    const sp = dt > 0 ? Math.hypot(g.position.x - ox, g.position.z - oz) / dt : 0;
+    a.mv = a.mv * 0.8 + sp * 0.2;
+    if (a.mv > 0.4) a.phase += dt * a.mv * 2.2;
+    const sw = a.mv > 0.4 ? Math.sin(a.phase) * 0.6 : 0;
+    a.legL.rotation.x = sw; a.legR.rotation.x = -sw;
+    a.arms.rotation.x = rp.pitch; a.head.rotation.x = rp.pitch * 0.6;
+    a.cone.visible = !!rp.fl && rp.alive;
+    // knocked-down teammates lie in the moss until the wave is cleared
+    a.lie += ((rp.alive ? 0 : 1) - a.lie) * Math.min(1, dt * 4);
+    g.rotation.set(-a.lie * Math.PI / 2 * 0.95, a.yaw, 0);
+    g.position.y = rp.y * (1 - a.lie) + a.lie * 0.25;
+    if (a.flashT > 0){ a.flashT -= dt; a.muzzle.visible = a.flashT > 0; a.muzzle.rotation.z = R() * 3; }
+  }
+}
+function remoteShot(id, w){
+  const rp = net.players.get(id);
+  if (!rp) return;
+  if (rp.av) rp.av.flashT = 0.06;
+  const v = Math.max(0, 1 - distLocal(rp.x, rp.z) / 55) * 0.7;
+  if (w === 1) sfx.boom(v); else sfx.shot(v);
+}
+function netShot(w){
+  if (net.mode === 'host') bcast({ t: 'sh', id: net.myId, w });
+  else if (net.mode === 'client') send(net.hostConn, { t: 'sh', w });
+}
+
+// ---------- networking (PeerJS, host-authoritative) ----------
+const PEER_PREFIX = 'rotwood-v1-';
+const PEER_OPTS = Object.assign({ debug: 0 }, window.ROTWOOD_PEER || {});
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const SPAWNS = [[0, 0], [2, 1.2], [-2, 1.2], [0, 2.6]];
+function makeCode(){ let s = ''; for (let i = 0; i < 5; i++) s += CODE_CHARS[Math.floor(R() * CODE_CHARS.length)]; return s; }
+function send(conn, msg){ try { if (conn && conn.open) conn.send(msg); } catch (e) {} }
+function bcast(msg, except){ if (net.mode !== 'host') return; for (const rp of net.players.values()) if (rp.conn !== except) send(rp.conn, msg); }
+function myName(){ return cleanName($('nameIn').value); }
+function cleanName(s){ return String(s || '').replace(/[^\w \-'.!?]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14) || 'Survivor'; }
+function saveName(){ try { localStorage.setItem('rotwood-name', myName()); } catch (e) {} }
+function setNote(t){ $('note').textContent = t; }
+function setBusy(b){ ['play', 'hostBtn', 'joinBtn'].forEach(id => { $(id).disabled = b; }); }
+function netErr(err){
+  const t = err && err.type;
+  if (t === 'peer-unavailable') return 'No party found with that code. Check it and try again.';
+  if (t === 'browser-incompatible') return 'This browser does not support multiplayer. Try Chrome, Firefox or Safari.';
+  if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') return "Couldn't reach the matchmaking service. Check your internet connection.";
+  return 'Connection problem' + (t ? ' (' + t + ')' : '') + '. Try again.';
+}
+function mpReady(){
+  if (!window.Peer){ setNote('Multiplayer could not load. Check your internet connection and reload the page.'); return false; }
+  return true;
+}
+function spawnFor(slot){
+  const s = SPAWNS[slot % 4];
+  return net.started ? [player.pos.x + s[0] + 1, player.pos.z + s[1] + 1] : [s[0], s[1]];
+}
+function rosterList(){
+  const r = [{ id: net.myId, name: net.myName, slot: 0, host: 1 }];
+  for (const rp of net.players.values()) r.push({ id: rp.id, name: rp.name, slot: rp.slot });
+  return r;
+}
+
+// --- host ---
+function hostParty(){
+  if (!mpReady() || net.mode) return;
+  initAudio(); saveName();
+  Object.assign(net, { mode: 'host', myId: 'h', mySlot: 0, myName: myName(), started: false, pidSeq: 0, code: '' });
+  net.players.clear();
+  setBusy(true); setNote('Opening a party…');
+  openHostPeer(0);
+}
+function openHostPeer(tries){
+  const code = makeCode();
+  const peer = new Peer(PEER_PREFIX + code, PEER_OPTS);
+  net.peer = peer;
+  peer.on('open', () => {
+    if (net.peer !== peer) return;
+    net.code = code; state = 'lobby'; setBusy(false); setNote('');
+    renderLobby(); show('lobby');
+  });
+  peer.on('connection', conn => {
+    conn.on('data', m => hostOnData(conn, m));
+    conn.on('close', () => dropPlayer(conn));
+    conn.on('error', () => dropPlayer(conn));
+  });
+  peer.on('error', err => {
+    if (net.peer !== peer) return;
+    if (err.type === 'unavailable-id' && tries < 4){ peer.destroy(); openHostPeer(tries + 1); return; }
+    // once the party exists, a lost link to the matchmaking service does not affect players already connected
+    if (net.code && err.type !== 'browser-incompatible') return;
+    leaveParty(netErr(err));
+  });
+  peer.on('disconnected', () => { setTimeout(() => { if (net.peer === peer && !peer.destroyed){ try { peer.reconnect(); } catch (e) {} } }, 2000); });
+}
+function hostOnData(conn, m){
+  if (!m || typeof m !== 'object' || net.mode !== 'host') return;
+  if (m.t === 'hello'){
+    if (conn.rp) return;
+    if (net.players.size >= 3){ send(conn, { t: 'full' }); setTimeout(() => { try { conn.close(); } catch (e) {} }, 500); return; }
+    const used = new Set([...net.players.values()].map(p => p.slot));
+    let slot = 1; while (used.has(slot)) slot++;
+    const sp = spawnFor(slot);
+    const rp = { id: 'p' + (++net.pidSeq), name: cleanName(m.name), slot, conn, x: sp[0], y: 0, z: sp[1], yaw: 0, pitch: 0, w: 0, fl: 1,
+                 hp: 100, alive: true, kills: 0, heads: 0, inGame: net.started, vx: 0, vz: 0, lt: performance.now(), av: null };
+    conn.rp = rp; net.players.set(rp.id, rp);
+    send(conn, { t: 'welcome', id: rp.id, slot, started: net.started, sx: rp.x, sz: rp.z, roster: rosterList(), w: wave,
+                 zs: net.started ? zombies.filter(z => z.alive).map(spawnMsg) : [] });
+    broadcastLobby();
+    if (net.started) announceAll(rp.name + ' joined the party', '', 2);
+    return;
+  }
+  const rp = conn.rp;
+  if (!rp) return;
+  if (m.t === 'p'){
+    const now = performance.now(), secs = Math.max(0.02, (now - rp.lt) / 1000);
+    const x = +m.x || 0, z = +m.z || 0;
+    rp.vx = (x - rp.x) / secs; rp.vz = (z - rp.z) / secs; rp.lt = now;
+    rp.x = Math.max(-LIMIT, Math.min(LIMIT, x)); rp.y = +m.y || 0; rp.z = Math.max(-LIMIT, Math.min(LIMIT, z));
+    rp.yaw = +m.yaw || 0; rp.pitch = +m.pitch || 0; rp.w = m.w ? 1 : 0; rp.fl = m.fl ? 1 : 0;
+  } else if (m.t === 'hit'){
+    if (!rp.alive) return;
+    const wpn = WEAPONS[m.w ? 1 : 0], d = { x: +m.dx || 0, z: +m.dz || 0 };
+    for (const h of (Array.isArray(m.h) ? m.h : []).slice(0, wpn.pellets)){
+      const z = zMap.get(h[0]);
+      if (z && z.alive) applyHit(z, Math.min(wpn.head, Math.max(0, +h[1] || 0)), !!h[2], d, wpn.push, rp);
+    }
+  } else if (m.t === 'sh'){
+    remoteShot(rp.id, m.w ? 1 : 0);
+    bcast({ t: 'sh', id: rp.id, w: m.w ? 1 : 0 }, conn);
+  }
+}
+function dropPlayer(conn){
+  const rp = conn.rp;
+  if (!rp || net.mode !== 'host' || net.players.get(rp.id) !== rp) return;
+  net.players.delete(rp.id);
+  removeAvatar(rp);
+  broadcastLobby();
+  if (net.started) announceAll(rp.name + ' left the party', '', 2);
+  checkWipe();
+}
+function broadcastLobby(){
+  bcast({ t: 'lobby', roster: rosterList() });
+  if (state === 'lobby') renderLobby();
+}
+function startParty(){
+  if (net.mode !== 'host') return;
+  resetWorld();
+  net.started = true;
+  player.pos.set(0, 0, 0);
+  for (const rp of net.players.values()){
+    const s = SPAWNS[rp.slot % 4];
+    Object.assign(rp, { inGame: true, alive: true, hp: 100, kills: 0, heads: 0, x: s[0], y: 0, z: s[1] });
+    send(rp.conn, { t: 'start', sx: rp.x, sz: rp.z });
+  }
+  state = 'paused'; net.joinPending = false;
+  show('paused');
+  lock();
+}
+function hostSnapshot(){
+  const zs = [];
+  for (const z of zombies){
+    if (!z.alive) continue;
+    const p = z.g.position;
+    zs.push([z.id, r2(p.x), r2(p.z), r2(z.yaw), z.rise > 0 ? r2(z.rise / z.riseMax) : 0, r2(Math.max(0, z.slamT || 0)), r2(Math.max(0, z.chargeT || 0)),
+             r2(Math.max(0, z.castT || 0)), r2(Math.max(0, z.spitAnim || 0)), r2(Math.max(0, z.lunge || 0)), z.boss ? Math.max(0, Math.round(z.hp)) : 0]);
+  }
+  const ps = [[net.myId, net.myName, 0, r2(player.pos.x), r2(player.pos.y), r2(player.pos.z), r2(player.yaw), r2(player.pitch), cur, flashOn ? 1 : 0,
+               Math.ceil(player.hp), player.down ? 0 : 1, kills, heads]];
+  for (const rp of net.players.values()){
+    if (!rp.inGame) continue;
+    ps.push([rp.id, rp.name, rp.slot, r2(rp.x), r2(rp.y), r2(rp.z), r2(rp.yaw), r2(rp.pitch), rp.w, rp.fl, Math.ceil(rp.hp), rp.alive ? 1 : 0, rp.kills, rp.heads]);
+  }
+  const pr = projectiles.map(q => [q.id, r2(q.m.position.x), r2(q.m.position.y), r2(q.m.position.z), r2(q.v.x), r2(q.v.y), r2(q.v.z)]);
+  return { t: 's', w: wave, l: toSpawn + zombies.length + bossQueue.length, bk: bossKills, z: zs, p: ps, pr };
+}
+function partyOver(){
+  const b = [[net.myName, kills, heads]];
+  for (const rp of net.players.values()) if (rp.inGame) b.push([rp.name, rp.kills, rp.heads]);
+  const m = { t: 'over', b, w: wave, bk: bossKills };
+  bcast(m); showOver(m);
+}
+
+// --- client ---
+function joinParty(){
+  if (!mpReady() || net.mode) return;
+  const code = ($('codeIn').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.length !== 5){ setNote('Party codes are 5 letters and numbers.'); $('codeIn').focus(); return; }
+  initAudio(); saveName();
+  Object.assign(net, { mode: 'client', myName: myName(), started: false, code, full: false, roster: [] });
+  net.players.clear();
+  setBusy(true); setNote('Looking for party ' + code + '…');
+  const peer = new Peer(PEER_OPTS);
+  net.peer = peer;
+  peer.on('open', () => {
+    if (net.peer !== peer) return;
+    const conn = peer.connect(PEER_PREFIX + code, { reliable: true, serialization: 'json' });
+    net.hostConn = conn;
+    const to = setTimeout(() => {
+      if (net.hostConn === conn && !conn.open) leaveParty("Couldn't connect to that party. The code may be wrong, or one of your networks blocks direct connections.");
+    }, 15000);
+    conn.on('open', () => { clearTimeout(to); send(conn, { t: 'hello', name: net.myName }); });
+    conn.on('data', clientOnData);
+    conn.on('close', () => { if (net.hostConn === conn && net.mode === 'client') leaveParty(net.full ? 'That party is full (4 survivors max).' : 'The host ended the party.'); });
+    conn.on('error', () => {});
+  });
+  peer.on('error', err => {
+    if (net.peer !== peer) return;
+    if (net.hostConn && net.hostConn.open && err.type !== 'peer-unavailable') return;
+    leaveParty(netErr(err));
+  });
+}
+function clientOnData(m){
+  if (!m || typeof m !== 'object' || net.mode !== 'client') return;
+  switch (m.t){
+    case 'welcome':
+      net.myId = m.id; net.mySlot = m.slot; net.roster = m.roster; setBusy(false); setNote('');
+      syncRoster(m.roster);
+      if (m.started){ wave = m.w; clientEnter(m.sx, m.sz); m.zs.forEach(puppetSpawn); }
+      else { state = 'lobby'; renderLobby(); show('lobby'); }
+      break;
+    case 'full': net.full = true; break;
+    case 'lobby': net.roster = m.roster; syncRoster(m.roster); if (state === 'lobby') renderLobby(); break;
+    case 'start': clientEnter(m.sx, m.sz); break;
+    case 'zs': puppetSpawn(m); break;
+    case 'zk': { const z = zMap.get(m.id); if (z && z.alive) killVisual(z, { x: m.dx, z: m.dz }); break; }
+    case 's': applySnap(m); break;
+    case 'fx': playFx(m.k, m.x, m.y, m.z); break;
+    case 'msg': announce(m.b, m.s, m.d); break;
+    case 'hurt':
+      if (player.down) break;
+      player.hp = m.hp + m.n; damagePlayer(m.n, m); player.hp = m.hp;
+      if (m.hp <= 0 && !player.down) localDown();
+      break;
+    case 'down': onDown(m.id, m.name); break;
+    case 'sh': remoteShot(m.id, m.w); break;
+    case 'over': showOver(m); break;
+    case 'bye': leaveParty('The host ended the party.'); break;
+  }
+}
+function syncRoster(roster){
+  const ids = new Set();
+  for (const r of roster){
+    if (r.id === net.myId){ net.mySlot = r.slot; continue; }
+    ids.add(r.id);
+    let rp = net.players.get(r.id);
+    if (!rp){ rp = { id: r.id, x: 0, y: 0, z: 0, yaw: 0, pitch: 0, w: 0, fl: 1, hp: 100, alive: true, kills: 0, heads: 0, inGame: false, av: null }; net.players.set(r.id, rp); }
+    rp.name = r.name; rp.slot = r.slot; rp.host = !!r.host;
+  }
+  for (const [id, rp] of net.players) if (!ids.has(id)){ removeAvatar(rp); net.players.delete(id); }
+}
+function clientEnter(sx, sz){
+  resetWorld();
+  net.started = true; net.joinPending = true;
+  player.pos.set(sx, 0, sz);
+  state = 'paused';
+  if (document.pointerLockElement) document.exitPointerLock();
+  show('paused');
+}
+function puppetSpawn(m){
+  if (zMap.has(m.id)) return;
+  const z = makeZombie(m.x, m.z, m.ty, m.lk);
+  z.id = m.id; z.riseMax = m.rm || z.riseMax; z.rise = m.r || 0;
+  z.nx = m.x; z.nz = m.z; z.nyaw = 0;
+  if (z.boss){ z.maxHp = m.mh || z.maxHp; z.hp = m.hp || z.maxHp; addBossBar(z); }
+  zombies.push(z); zMap.set(z.id, z);
+}
+function applySnap(s){
+  wave = s.w; netLeft = s.l; bossKills = s.bk;
+  for (const e of s.z){
+    const z = zMap.get(e[0]);
+    if (!z || !z.alive) continue;
+    z.nx = e[1]; z.nz = e[2]; z.nyaw = e[3];
+    z.rise = e[4] > 0 ? e[4] * z.riseMax : 0;
+    z.slamT = e[5]; z.chargeT = e[6]; z.castT = e[7];
+    if (e[8] > 0.2 && !(z.spitAnim > 0)) z.spitAnim = e[8];
+    if (e[9] > 0.2 && !(z.lunge > 0)) z.lunge = e[9];
+    if (z.boss && z.hp !== e[10]){ z.hp = e[10]; if (z.bar) z.barFill.style.width = Math.max(0, z.hp / z.maxHp * 100) + '%'; }
+  }
+  const seen = new Set();
+  for (const e of s.p){
+    const [id, name, slot, x, y, zz, yaw, pitch, w, fl, hp, alive, k, hd] = e;
+    if (id === net.myId){
+      kills = k; heads = hd;
+      if (player.down && alive && hp > 0) revivePlayer(hp);
+      else if (!player.down) player.hp = hp;
+      continue;
+    }
+    seen.add(id);
+    let rp = net.players.get(id);
+    if (!rp){ rp = { id, av: null }; net.players.set(id, rp); }
+    Object.assign(rp, { name, slot, x, y, z: zz, yaw, pitch, w, fl, hp, alive: !!alive, kills: k, heads: hd, inGame: true });
+  }
+  for (const [id, rp] of net.players) if (!seen.has(id)){ removeAvatar(rp); net.players.delete(id); }
+  const live = new Set();
+  for (const q of s.pr){
+    live.add(q[0]);
+    let g = netProj.get(q[0]);
+    if (!g){ const m = new THREE.Mesh(BOX, ACID_MAT); m.scale.setScalar(0.3); scene.add(m); g = { m, v: new THREE.Vector3() }; netProj.set(q[0], g); }
+    g.m.position.set(q[1], q[2], q[3]); g.v.set(q[4], q[5], q[6]);
+  }
+  for (const [id, g] of netProj) if (!live.has(id)){ scene.remove(g.m); netProj.delete(id); }
+}
+function updateNetProjectiles(dt){ for (const g of netProj.values()) stepGlob(g.m, g.v, dt); }
+
+// --- both ---
+function netTick(dt){
+  if (!net.mode || !net.started) return;
+  if (net.mode === 'host'){
+    net.snapT -= dt;
+    if (net.snapT <= 0){ net.snapT = 1 / 15; if (net.players.size) bcast(hostSnapshot()); }
+  } else {
+    net.posT -= dt;
+    if (net.posT <= 0){
+      net.posT = 1 / 20;
+      send(net.hostConn, { t: 'p', x: r2(player.pos.x), y: r2(player.pos.y), z: r2(player.pos.z), yaw: r2(player.yaw), pitch: r2(player.pitch), w: cur, fl: flashOn ? 1 : 0 });
+    }
+  }
+}
+function showOver(m){
+  state = 'dead'; firing = false;
+  $('msg').className = ''; msgT = 0;
+  $('deadTitle').textContent = 'The party was eaten';
+  $('dWave').textContent = m.w; $('dKills').textContent = kills; $('dHead').textContent = heads; $('dBoss').textContent = m.bk;
+  const tb = $('board').querySelector('tbody'); tb.innerHTML = '';
+  m.b.slice().sort((a, b) => b[1] - a[1]).forEach(r => {
+    const tr = document.createElement('tr');
+    r.slice(0, 3).forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.appendChild(td); });
+    tb.appendChild(tr);
+  });
+  $('board').hidden = false;
+  $('dBest').textContent = net.mode === 'host' ? 'Start again when everyone is ready.' : 'Waiting for the host to start again.';
+  $('again').hidden = net.mode !== 'host'; $('again').disabled = false; $('again').textContent = 'Rise again';
+  $('leave3').hidden = false;
+  setTimeout(() => { if (state !== 'dead') return; if (document.pointerLockElement) document.exitPointerLock(); show('dead'); }, 900);
+}
+function leaveParty(note){
+  if (!net.mode) return;
+  if (net.mode === 'host') bcast({ t: 'bye' });
+  const peer = net.peer, conns = [...net.players.values()].map(p => p.conn).concat(net.hostConn ? [net.hostConn] : []);
+  for (const rp of net.players.values()) removeAvatar(rp);
+  net.players.clear();
+  Object.assign(net, { mode: null, peer: null, hostConn: null, started: false, joinPending: false, full: false, roster: [], myId: 'h', code: '' });
+  setTimeout(() => { conns.forEach(c => { try { c && c.close(); } catch (e) {} }); try { if (peer) peer.destroy(); } catch (e) {} }, 200);
+  if (document.pointerLockElement) document.exitPointerLock();
+  setBusy(false); resetGame(); show('menu'); setNote(note || '');
+  $('party').innerHTML = ''; hudCache.party = '';
+}
+
+// --- lobby + party HUD ---
+function renderLobby(){
+  $('lobbyCode').textContent = net.code || '·····';
+  const roster = net.mode === 'host' ? rosterList() : (net.roster || []);
+  const ul = $('lobbyList'); ul.innerHTML = '';
+  for (let slot = 0; slot < 4; slot++){
+    const r = roster.find(x => x.slot === slot);
+    const li = document.createElement('li');
+    const sw = document.createElement('i'); sw.style.background = r ? SLOT_CSS[slot] : 'transparent';
+    const nm = document.createElement('span'); nm.textContent = r ? r.name : 'Open slot';
+    li.append(sw, nm);
+    if (r){
+      const tag = document.createElement('em');
+      tag.textContent = r.id === net.myId ? 'You' : (r.host ? 'Host' : '');
+      li.append(tag);
+    } else li.className = 'empty';
+    ul.append(li);
+  }
+  const n = roster.length;
+  $('lobbyStatus').textContent = net.mode === 'host'
+    ? (n === 1 ? 'Share the code with friends. You can also start alone and they can join mid-game.' : n + ' of 4 survivors ready. Start when everyone is in.')
+    : 'Waiting for the host to start the night…';
+  $('startBtn').hidden = net.mode !== 'host';
+}
+function updatePartyHUD(){
+  if (!net.mode){ if (hudCache.party){ $('party').innerHTML = ''; hudCache.party = ''; } return; }
+  const rows = [[net.myName + ' (you)', net.mySlot || 0, player.down ? 0 : Math.ceil(player.hp), !player.down]];
+  for (const rp of net.players.values()) if (rp.inGame) rows.push([rp.name, rp.slot, Math.ceil(rp.hp), rp.alive]);
+  const key = JSON.stringify(rows.map(r => [r[0], r[1], Math.round(r[2] / 5), r[3]]));
+  if (key === hudCache.party) return;
+  hudCache.party = key;
+  const ul = $('party'); ul.innerHTML = '';
+  for (const r of rows){
+    const li = document.createElement('li'); if (!r[3]) li.className = 'down';
+    const sw = document.createElement('i'); sw.style.background = SLOT_CSS[r[1] % 4];
+    const nm = document.createElement('span'); nm.textContent = r[3] ? r[0] : r[0] + ' · down';
+    const b = document.createElement('b'), u = document.createElement('u'); u.style.width = Math.max(0, r[2]) + '%'; b.append(u);
+    li.append(sw, nm, b); ul.append(li);
+  }
+}
+function copyText(t, btn){
+  const label = btn.textContent;
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = label; }, 1200); };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    ta.remove();
+  };
+  try { navigator.clipboard.writeText(t).then(done, fallback); } catch (e) { fallback(); }
+}
+function inviteLink(){ return location.href.split('#')[0].split('?')[0] + '?join=' + net.code; }
+$('hostBtn').addEventListener('click', hostParty);
+$('joinBtn').addEventListener('click', joinParty);
+$('codeIn').addEventListener('keydown', e => { if (e.key === 'Enter') joinParty(); });
+$('codeIn').addEventListener('input', () => { const v = $('codeIn').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (v !== $('codeIn').value) $('codeIn').value = v; });
+$('startBtn').addEventListener('click', startParty);
+['leaveBtn', 'leave2', 'leave3'].forEach(id => $(id).addEventListener('click', () => leaveParty('')));
+$('copyCode').addEventListener('click', e => copyText(net.code, e.currentTarget));
+$('copyLink').addEventListener('click', e => copyText(inviteLink(), e.currentTarget));
+try { const n = localStorage.getItem('rotwood-name'); if (n) $('nameIn').value = n; } catch (e) {}
+try {
+  const j = new URLSearchParams(location.search).get('join');
+  if (j){ $('codeIn').value = j.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); setNote('You were invited to a party. Enter your name, then press Join.'); }
+} catch (e) {}
+window.addEventListener('beforeunload', () => { if (net.mode === 'host') bcast({ t: 'bye' }); });
+
 // ---------- main loop ----------
 const clock = new THREE.Clock();
-let time = 0;
+let time = 0, camLift = 0;
 function updatePlayer(dt){
   let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
   let s = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -1318,6 +2041,8 @@ function updatePlayer(dt){
   if (joy.active && Math.hypot(joy.x, joy.y) > 0.12){
     f = -joy.y; s = joy.x; analog = Math.min(1, Math.hypot(f, s));
   }
+  // menu open in multiplayer, or knocked down: no walking
+  if (state !== 'playing' || player.down){ f = 0; s = 0; }
   // on touch, pushing the stick all the way forward sprints
   const sprint = keys.ShiftLeft || keys.ShiftRight || (joy.active && f > 0.92);
   const speed = (sprint && f > 0 ? 8.2 : 5) * analog;
@@ -1344,7 +2069,10 @@ function updatePlayer(dt){
 
   const by = (f || s) && player.onGround ? Math.sin(bob) * 0.06 : 0;
   const sh = shake > 0 ? shake * 0.15 : 0;
-  camera.position.set(player.pos.x + (R() - 0.5) * sh, player.pos.y + 1.62 + by + (R() - 0.5) * sh, player.pos.z);
+  // when down, the camera drifts up so you can watch your party
+  camLift += ((player.down ? 4.2 : 0) - camLift) * Math.min(1, dt * 2);
+  gun.visible = !player.down;
+  camera.position.set(player.pos.x + (R() - 0.5) * sh, player.pos.y + 1.62 + camLift + by + (R() - 0.5) * sh, player.pos.z);
   camera.rotation.set(player.pitch + recoil * 0.02, player.yaw, 0);
 }
 function updateGun(dt){
@@ -1401,7 +2129,7 @@ function updateGun(dt){
 function updateFX(dt){
   if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt * 1.8);
   if (shake > 0) shake = Math.max(0, shake - dt);
-  const low = player.hp < 40 ? (1 - player.hp / 40) * (0.45 + Math.sin(time * 5) * 0.12) : 0;
+  const low = !player.down && player.hp < 40 ? (1 - player.hp / 40) * (0.45 + Math.sin(time * 5) * 0.12) : 0;
   $('vig').style.opacity = Math.min(1, hurtFlash * 0.9 + low).toFixed(3);
   if (acidFlash > 0){ acidFlash = Math.max(0, acidFlash - dt * 0.8); }
   $('acid').style.opacity = acidFlash.toFixed(3);
@@ -1425,16 +2153,28 @@ function updateFX(dt){
 function frame(){
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, clock.getDelta());
-  if (state === 'playing' || state === 'dead'){
+  // in multiplayer the world never pauses: the menu is just an overlay
+  const mpLive = net.mode && net.started && (state === 'paused' || state === 'dead');
+  if (state === 'playing' || state === 'dead' || mpLive){
     time += dt;
-    if (state === 'playing'){ updatePlayer(dt); updateGun(dt); updateWaves(dt); }
-    updateZombies(dt, time);
+    if (state === 'playing' || mpLive) updatePlayer(dt);
+    if (state === 'playing' && !player.down) updateGun(dt);
+    if (net.mode === 'client'){
+      updatePuppets(dt, time);
+      updateNetProjectiles(dt);
+    } else {
+      buildTargets();
+      if (net.mode === 'host' ? state !== 'dead' : state === 'playing') updateWaves(dt);
+      updateZombies(dt, time);
+      updateProjectiles(dt);
+    }
+    updateAvatars(dt);
     updateDebris(dt);
-    updateProjectiles(dt);
     updateParticles(dt);
     updateFX(dt);
     updateHUD();
-  } else if (state === 'menu'){
+    netTick(dt);
+  } else if (state === 'menu' || state === 'lobby'){
     // slow idle pan behind the title
     time += dt;
     camera.position.set(Math.sin(time * 0.05) * 3, 1.7, Math.cos(time * 0.05) * 3);
