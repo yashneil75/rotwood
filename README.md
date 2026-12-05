@@ -50,3 +50,5 @@ A boss rises every third wave; from wave 12, two at once.
 - **The Widow** (wave 9): screams to raise new zombies around her.
 
 Headshots do extra damage. Clearing a wave restores 25 health and killing a boss restores 20.
+
+<!-- Deploy check: verify the Vercel Git integration auto-deploys on push. -->
